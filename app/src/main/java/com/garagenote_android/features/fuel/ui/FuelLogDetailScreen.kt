@@ -1,5 +1,7 @@
 package com.garagenote_android.features.fuel.ui
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -76,5 +78,45 @@ private fun computeEfficiencies(items: List<com.garagenote_android.shared.domain
     return items.associate { item ->
         val efficiency = if (item.fuelAmount <= 0.0) null else item.mileage.toDouble() / item.fuelAmount
         item.id to efficiency
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, name = "FuelLogDetail Preview")
+@Composable
+fun FuelLogDetailScreenPreview() {
+    // テーマは完全修飾名で呼び出しているので、ファイル上部の import を変更する必要はありません
+    com.garagenote_android.ui.theme.GarageNoteAndroidTheme {
+        // サンプルデータ
+        val sampleItem = com.garagenote_android.shared.domain.FuelLog(
+            id = "sample-1",
+            date = java.time.LocalDate.of(2026, 5, 19),
+            mileage = 12345,
+            fuelAmount = 45.6,
+            fuelCost = 6000,
+            fuelType = com.garagenote_android.shared.domain.FuelType.REGULAR,
+            fuelEfficiency = 27.0,
+            createdAt = java.time.LocalDateTime.now()
+        )
+
+        val items = listOf(sampleItem)
+        val efficiencyMap = computeEfficiencies(items)
+
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(text = "給油詳細")
+            Text(text = "日付: ${sampleItem.date}")
+            Text(text = "走行距離: ${sampleItem.mileage} km")
+            Text(text = "給油量: ${sampleItem.fuelAmount} L")
+            Text(text = "金額: ¥${sampleItem.fuelCost}")
+            Text(text = "燃料種別: ${sampleItem.fuelType}")
+            val efficiency = efficiencyMap[sampleItem.id] ?: sampleItem.fuelEfficiency
+            Text(text = "燃費: ${formatFuelEfficiency(efficiency, /*isKmPerLiter=*/ true)}")
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(onClick = { /* preview: no-op */ }) { Text("戻る") }
+                Button(onClick = { /* preview: no-op */ }) { Text("編集") }
+                Button(onClick = { /* preview: no-op */ }) { Text("削除") }
+            }
+        }
     }
 }
